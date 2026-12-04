@@ -22,7 +22,7 @@ jobs:
           mkdir -p libs
           M=https://repo1.maven.org/maven2
           V=2.0.4
-          curl -fL -o libs/cldcapi10.jar $M/org/microemu/cldcapi10/$V/cldcapi10-$V.jar
+          curl -fL -o libs/cldcapi11.jar $M/org/microemu/cldcapi11/$V/cldcapi11-$V.jar
           curl -fL -o libs/midpapi20.jar $M/org/microemu/midpapi20/$V/midpapi20-$V.jar
           curl -fL -o libs/mmapi.jar $M/org/microemu/microemu-jsr-135/$V/microemu-jsr-135-$V.jar
           curl -fL -o libs/proguard.jar $M/net/sf/proguard/proguard-base/6.2.2/proguard-base-6.2.2.jar
@@ -30,18 +30,18 @@ jobs:
       - name: Compile
         working-directory: ${{ env.PROJ }}
         run: |
-          LIBS=libs/cldcapi10.jar:libs/midpapi20.jar:libs/mmapi.jar
+          LIBS=libs/cldcapi11.jar:libs/midpapi20.jar:libs/mmapi.jar
           mkdir -p tmp/classes tmp/pre out
           javac -source 1.3 -target 1.1 -bootclasspath "$LIBS" -d tmp/classes \
-            src/Api.java src/Lrc.java src/Net.java src/KaraokeCanvas.java src/KaraokeMidlet.java
+            src/Fx.java src/Weapons.java src/World.java src/Nav.java src/Zombies.java src/Pickups.java src/Score.java src/Sfx.java src/Gun3D.java src/Renderer.java src/Game.java src/Main.java
 
       - name: Preverify (ProGuard microedition)
         working-directory: ${{ env.PROJ }}
         run: |
-          cat > pg.cfg <<'EOF'
+          cat > pg.cfg <<'EOF2'
           -injars tmp/classes
           -outjars tmp/pre.jar
-          -libraryjars libs/cldcapi10.jar
+          -libraryjars libs/cldcapi11.jar
           -libraryjars libs/midpapi20.jar
           -libraryjars libs/mmapi.jar
           -microedition
@@ -49,19 +49,19 @@ jobs:
           -dontoptimize
           -dontshrink
           -dontwarn
-          -keep public class KaraokeMidlet
-          EOF
+          -keep public class Main
+          EOF2
           java -cp libs/proguard.jar proguard.ProGuard @pg.cfg
           mkdir -p tmp/final && cd tmp/final && unzip -q ../pre.jar
 
       - name: Package JAR
         working-directory: ${{ env.PROJ }}
         run: |
-          jar cfm out/KaraokeNCT.jar MANIFEST.MF -C tmp/final .
-          ls -l out/KaraokeNCT.jar
-          unzip -l out/KaraokeNCT.jar
+          jar cfm out/CSZombie.jar MANIFEST.MF -C tmp/final . -C res .
+          ls -l out/CSZombie.jar
+          unzip -l out/CSZombie.jar
 
       - uses: actions/upload-artifact@v4
         with:
-          name: KaraokeNCT-jar
-          path: ${{ env.PROJ }}/out/KaraokeNCT.jar
+          name: CSZombie-jar
+          path: ${{ env.PROJ }}/out/CSZombie.jar
