@@ -27,6 +27,12 @@ jobs:
           curl -fL -o libs/mmapi.jar $M/org/microemu/microemu-jsr-135/$V/microemu-jsr-135-$V.jar
           curl -fL -o libs/proguard.jar $M/net/sf/proguard/proguard-base/6.2.2/proguard-base-6.2.2.jar
 
+      - name: Fix paint() access (GameCanvas.paint la public)
+        working-directory: ${{ env.PROJ }}
+        run: |
+          sed -i 's/protected void paint(Graphics g) { }/public void paint(Graphics g) { }/' src/Game.java
+          sed -i 's/"".getClass().getResourceAsStream("\/g.bin")/Gun3D.class.getResourceAsStream("\/g.bin")/' src/Gun3D.java
+
       - name: Compile
         working-directory: ${{ env.PROJ }}
         run: |
